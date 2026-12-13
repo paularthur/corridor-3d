@@ -39,6 +39,23 @@ block, so it is safe to re-run after every save. Empty folders are skipped; it
 prints per-page bytes and exits non-zero if a page does not end up with exactly
 one nav block.
 
+## Project documents (unlisted)
+
+`/project/` renders `docs/path_design_report.md` and the per-section costing CSV
+through a small client-side markdown viewer (`project/md.js`, no CDN). It is
+**not linked from the hub** and carries `noindex, nofollow`.
+
+```
+python scripts/build_project_page.py
+```
+
+copies the two files in from `docs/` and `build/` (they stay the source of truth)
+and reports sizes, table count and CSV columns.
+
+**Pages is public.** `noindex` only asks crawlers to stay away — anyone with the
+URL can read it. For real restriction the site has to move behind authentication
+(private repo + access-controlled host, Cloudflare Access, or similar).
+
 ## Preview
 
 ```

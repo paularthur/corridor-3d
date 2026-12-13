@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project documents - Paerata to Ngakaroa</title>
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../index.html" target="_self">&#8592; Views</a>
+  <h1>Project documents</h1>
+  <span class="unlisted">unlisted &middot; link only</span>
+</header>
+
+<main class="wrap">
+  <nav class="side" aria-label="Documents">
+    <a href="#report" data-doc="report">
+      <b>Path design &amp; cost notes</b>
+      <span>Markdown &middot; design standards, grades, costing</span>
+    </a>
+    <a href="#cost" data-doc="cost">
+      <b>Cost by section (CSV)</b>
+      <span>2 m path, per-section quantities</span>
+    </a>
+    <p class="note">
+      Generated from <code>docs/path_design_report.md</code> and
+      <code>build/cost_2m_by_section.csv</code>. Re-run
+      <code>scripts/build_project_page.py</code> to refresh.
+    </p>
+  </nav>
+
+  <article class="doc" id="doc" aria-live="polite">
+    <p class="muted">Loading…</p>
+  </article>
+</main>
+
+<script src="md.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DOCS = {
+    report: { file: "path_design_report.md", kind: "md", title: "Path design & cost notes" },
+    cost:   { file: "cost_2m_by_section.csv", kind: "csv", title: "Cost by section" }
+  };
+
+  var doc = document.getElementById("doc");
+  var side = document.querySelectorAll(".side a[data-doc]");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function current() {
+    var h = (location.hash || "#report").slice(1);
+    return DOCS[h] ? h : "report";
+  }
+
+  function csvTable(text) {
+    var rows = text.replace(/\r\n?/g, "\n").trim().split("\n").map(function (line) {
+      var out = [], cur = "", q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; } else { q = !q; }
+        } else if (ch === "," && !q) { out.push(cur); cur = ""; }
+        else { cur += ch; }
+      }
+      out.push(cur);
+      return out;
+    });
+    var head = rows[0];
+    var html = "<div class='scroll'><table><thead><tr>";
+    head.forEach(function (h) { html += "<th>" + esc(h.replace(/_/g, " ")) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    rows.slice(1).forEach(function (r) {
+      html += "<tr>";
+      r.forEach(function (c) {
+        var n = Number(c);
+        var cls = c !== "" && isFinite(n) ? "num" : "";
+        html += "<td class='" + cls + "'>" + esc(c) + "</td>";
+      });
+      html += "</tr>";
+    });
+    return html + "</tbody></table></div>";
+  }
+
+  function show(key) {
+    var d = DOCS[key];
+    Array.prototype.forEach.call(side, function (a) {
+      a.classList.toggle("active", a.getAttribute("data-doc") === key);
+    });
+    document.title = d.title + " - Paerata to Ngakaroa";
+    doc.innerHTML = "<p class='muted'>Loading " + d.file + "…</p>";
+
+    fetch(d.file, { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status + " " + r.statusText);
+        return r.text();
+      })
+      .then(function (text) {
+        var body = d.kind === "md" ? window.renderMarkdown(text) : csvTable(text);
+        doc.innerHTML =
+          "<div class='docbar'><span>" + d.file + "</span>" +
+          "<a href='" + d.file + "' download>Download</a></div>" + body;
+      })
+      .catch(function (e) {
+        doc.innerHTML = "<p class='err'>Could not load <code>" + d.file + "</code> (" +
+          esc(e.message) + "). Run <code>python scripts/build_project_page.py</code>." +
+          "</p><p class='muted'>Pages must be served over HTTP, not opened from disk.</p>";
+      });
+  }
+
+  window.addEventListener("hashchange", function () { show(current()); });
+  show(current());
+})();
+</script>
+</body>
+</html>

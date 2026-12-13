@@ -1,0 +1,190 @@
+:root {
+  --bg: #0e1116;
+  --panel: #161b22;
+  --panel-2: #1c232c;
+  --line: #2a323c;
+  --ink: #e7ecf2;
+  --muted: #93a1b0;
+  --amber: #f5b942;
+  --green: #6fd08c;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+}
+
+a { color: var(--amber); }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.bar h1 { font-size: 16px; margin: 0; font-weight: 600; }
+.bar .back { text-decoration: none; font-size: 13px; }
+.bar .unlisted {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.wrap {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 26px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 22px 80px;
+  align-items: start;
+}
+
+.side {
+  position: sticky;
+  top: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.side a:hover { border-color: var(--amber); }
+.side a.active { border-color: var(--amber); background: var(--panel-2); }
+.side a b { display: block; font-size: 13.5px; font-weight: 600; }
+.side a span { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+
+.side .note {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  margin: 8px 2px 0;
+}
+
+.side code, .doc code {
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: .9em;
+}
+
+/* ---------- document ---------- */
+
+.doc {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 30px 34px;
+  min-width: 0;
+}
+
+.docbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 10px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  position: sticky;
+  top: 62px;
+  background: var(--panel);
+}
+
+.doc h1 { font-size: 26px; line-height: 1.2; margin: 22px 0 10px; }
+.doc h2 {
+  font-size: 19px;
+  margin: 30px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.doc h3 { font-size: 15.5px; margin: 22px 0 8px; color: #cfd8e3; }
+.doc h1:first-child { margin-top: 6px; }
+
+.doc p, .doc li { line-height: 1.65; }
+.doc p { margin: 10px 0; }
+.doc ul { margin: 10px 0; padding-left: 22px; }
+.doc li { margin: 5px 0; }
+
+.doc blockquote {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 3px solid var(--amber);
+  background: #11161d;
+  color: #c9d3de;
+  border-radius: 0 8px 8px 0;
+}
+
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+
+.doc table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc th, .doc td {
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc thead th {
+  background: #10151c;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.doc tbody tr:nth-child(even) { background: #131920; }
+.doc td.num, .doc th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.doc pre {
+  background: #0b0e13;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 12.5px;
+}
+
+.scroll { overflow-x: auto; }
+.scroll table { min-width: 640px; }
+
+.muted { color: var(--muted); }
+.err { color: #ff9b8a; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; }
+  .side { position: static; flex-direction: row; flex-wrap: wrap; }
+  .side a { flex: 1 1 180px; }
+  .side .note { flex-basis: 100%; }
+  .doc { padding: 8px 16px 26px; }
+}

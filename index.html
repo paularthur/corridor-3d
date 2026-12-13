@@ -1,144 +1,97 @@
 <!DOCTYPE html>
-<html>
+<!-- corridor-hub: the view index for this folder. scripts/build_views.py refuses to run if this marker is missing. -->
+<html lang="en-NZ">
 <head>
-<meta charset="UTF-8">
-<title>paerata_ngakaroa_corridor</title>
-<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-<base target="_blank">
-<link rel="icon" type="image/png" href="./Qgis2threejs.png">
-<link rel="stylesheet" type="text/css" href="./Qgis2threejs.css">
-<style type="text/css">
-#popup, #header, #layerpanel {
-  left: 36px;
-}
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./three/three.module.js",
-    "three/addons/": "./three/",
-    "lib/": "./"
-  }
-}
-</script>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paerata to Ngakaroa - 3D path views</title>
+<link rel="stylesheet" href="hub.css">
 </head>
 <body>
-<div id="view"></div>
+<main class="hub">
+  <header>
+    <h1 id="title">Paerata to Ngakaroa corridor</h1>
+    <p id="subtitle">3D path views</p>
+  </header>
 
-<!-- popup -->
-<div id="popup">
-  <div id="closebtn">&times;</div>
-  <div id="popupbar"></div>
-  <div id="popupbody">
-    <div id="popupcontent"></div>
+  <div class="stats" id="stats"></div>
 
-    <!-- query result -->
-    <div id="queryresult">
-      <table id="qr_coords_table">
-        <caption>Clicked coordinates <div id="zoomtopoint" class="action-zoom zoombtn"></div></caption>
-        <tr><td id="qr_coords"></td></tr>
-      </table>
-
-      <table id="qr_layername_table">
-        <caption>Layer <div id="zoomtolayer" class="action-zoom zoombtn"></div></caption>
-        <tr><td id="qr_layername"></td></tr>
-      </table>
-
-      <table id="qr_attrs_table">
-        <caption>Attributes</caption>
-      </table>
-
-      <!-- camera actions and measure tool -->
-      <div id="orbitbtn" class="action-btn action-orbit">Orbit</div>
-      <div id="measurebtn" class="action-btn">Measure distance</div>
-    </div>
-
-    <div id="help">
-      <h1>Current View URL</h1>
-      <div><input id="urlbox" type="text"></div>
-
-      <div id="usage">
-<h1>Usage - MapControls</h1>
-<table>
-  <tr><td colspan="2" class="star">Mouse</td></tr>
-  <tr><td>Left button + Move</td><td>Pan</td></tr>
-  <tr><td>Mouse Wheel</td><td>Zoom</td></tr>
-  <tr><td>Right button + Move</td><td>Orbit</td></tr>
-  <tr><td>Ctrl + Left button + Move</td><td>Orbit</td></tr>
-  <tr><td>Ctrl + Right button + Move</td><td>Look Around</td></tr>
-
-  <tr><td colspan="2" class="star">Keys</td></tr>
-  <tr><td>Arrow keys</td><td>Move Horizontally</td></tr>
-  <tr><td>Shift + Arrow keys</td><td>Orbit</td></tr>
-  <tr><td>Ctrl + Arrow keys</td><td>Look Around</td></tr>
-  <tr><td>Shift + Ctrl + Up / Down</td><td>Zoom In / Out</td></tr>
-  <tr><td>L</td><td>Toggle Label Visibility</td></tr>
-  <tr><td>R</td><td>Start / Stop Orbit Animation</td></tr>
-  <tr><td>W</td><td>Wireframe Mode</td></tr>
-  <tr><td>Shift + R</td><td>Reset Camera Position</td></tr>
-</table>
-
-      </div>
-
-      <h1>About</h1>
-      <div id="about"><img src="./Qgis2threejs.png">
-        This page was made with <a href="https://www.qgis.org/">QGIS</a> and
-        <a href="https://github.com/minorua/Qgis2threejs">Qgis2threejs</a> plugin (version 3.3).
-
-        <div class="attribution">Powered by <a href="https://threejs.org/">three.js</a>.</div>
-      </div>
-    </div>
+  <div class="fallback" id="fallback" hidden>
+    Could not read <code>views.json</code> - run <code>python scripts/build_views.py</code>,
+    and open this page through a server (<code>python -m http.server --directory web-export</code>)
+    rather than straight off disk.
   </div>
-</div>
 
-<!-- progress bar -->
-<div id="progress"><div id="progressbar"></div></div>
+  <section class="grid" id="grid" aria-label="Views"></section>
 
-<!-- menu -->
-<div id="toolbtns">
-  <div id="layerbtn"></div>
-  <div id="animbtn" class="hidden"></div>
-  <div id="infobtn"></div>
-</div>
+  <footer>
+    <div>Each card opens a saved qgis2threejs scene. Inside a scene the bottom bar
+    steps to the previous/next view (<kbd>&larr;</kbd> <kbd>&rarr;</kbd>);
+    <kbd>Esc</kbd> hides it and &#8962; returns here.</div>
+    <div style="margin-top:8px">Imagery: LINZ Basemaps aerial, CC BY 4.0. Terrain: LINZ
+    LiDAR DTM. 3D: qgis2threejs. Chainage: KiwiRail KM posts, CC BY 4.0.
+    CRS NZTM2000 (EPSG:2193).</div>
+  </footer>
+</main>
 
-<!-- header and footer -->
-<div id="header"></div>
-<div id="footer"></div>
+<script>
+(function () {
+  "use strict";
 
-<!-- layer panel -->
-<div id="layerpanel">
-  <div id="layerlist"></div>
-</div>
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
 
-<!-- animation -->
-<div id="narrativebox" class="ef1">
-  <div id="narbody">
+  fetch("views.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      if (d.title) document.getElementById("title").textContent = d.title;
+      if (d.subtitle) document.getElementById("subtitle").textContent = d.subtitle;
+      render(d.views || []);
+    })
+    .catch(function () { document.getElementById("fallback").hidden = false; });
 
-  </div>
-  <div id="nextbtn"></div>
-</div>
+  function render(views) {
+    if (!views.length) return;
 
-<script type="module">
-import { app, conf, modules } from "./Qgis2threejs.js";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-modules["OrbitControls"] = OrbitControls;
-import { MapControls } from "three/addons/controls/MapControls.js";
-modules["MapControls"] = MapControls;
-import { ViewHelper } from "three/addons/helpers/ViewHelper.js";
-modules["ViewHelper"] = ViewHelper;
+    var stats = document.getElementById("stats");
+    ["Scene 1 is the full sausage overview",
+     views.length + " scenes saved",
+     "then section by section"].forEach(function (t) {
+      stats.appendChild(el("span", "stat", t));
+    });
 
+    var grid = document.getElementById("grid");
+    views.forEach(function (v, i) {
+      var a = el("a", "card");
+      a.href = v.href;
 
+      var top = el("div", "top");
+      top.appendChild(el("span", "num", "Scene " + v.num));
+      top.appendChild(el("h2", null, v.title));
+      a.appendChild(top);
 
+      var meta = el("div", "meta");
+      meta.appendChild(el("span", null, i === 0 ? "Full corridor overview" : "Section view"));
+      meta.appendChild(el("span", "go", "Open 3D \u2192"));
+      a.appendChild(meta);
 
-const container = document.getElementById("view")
-app.init(container);
+      var state = el("span", "state", "");
+      a.appendChild(state);
+      grid.appendChild(a);
 
-app.addEventListener("sceneLoaded", () => {});
-
-app.loadSceneFile("./data/index/scene.json").then((scene) => {
-  app.start();
-});
+      fetch(v.href, { method: "HEAD", cache: "no-cache" })
+        .then(function (r) {
+          if (r.ok) { a.classList.add("ready"); state.textContent = "saved"; }
+          else { a.classList.add("missing"); state.textContent = "missing"; }
+        })
+        .catch(function () { a.classList.add("missing"); state.textContent = "missing"; });
+    });
+  }
+})();
 </script>
 </body>
 </html>

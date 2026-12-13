@@ -1,0 +1,69 @@
+{
+ "title": "Paerata to Ngakaroa corridor",
+ "subtitle": "qgis2threejs 3D views - full sausage first, then section by section",
+ "views": [
+  {
+   "id": "01",
+   "num": 1,
+   "title": "Full Paerata - Ngakaroa Path",
+   "dir": "Scene1 - Full Paerata - Ngakaroa Path",
+   "href": "Scene1%20-%20Full%20Paerata%20-%20Ngakaroa%20Path/index.html"
+  },
+  {
+   "id": "02",
+   "num": 2,
+   "title": "GD1 GD2 Paper1",
+   "dir": "Scene2 - GD1 GD2 Paper1",
+   "href": "Scene2%20-%20GD1%20GD2%20Paper1/index.html"
+  },
+  {
+   "id": "03",
+   "num": 3,
+   "title": "Grafton Downs3",
+   "dir": "Scene3 - Grafton Downs3",
+   "href": "Scene3%20-%20Grafton%20Downs3/index.html"
+  },
+  {
+   "id": "04",
+   "num": 4,
+   "title": "GD3 Sim1",
+   "dir": "Scene4 - GD3 Sim1",
+   "href": "Scene4%20-%20GD3%20Sim1/index.html"
+  },
+  {
+   "id": "05",
+   "num": 5,
+   "title": "Sim1 Sim2",
+   "dir": "Scene5 - Sim1 Sim2",
+   "href": "Scene5%20-%20Sim1%20Sim2/index.html"
+  },
+  {
+   "id": "06",
+   "num": 6,
+   "title": "Sim2 FPH1",
+   "dir": "Scene6 - Sim2 FPH1",
+   "href": "Scene6%20-%20Sim2%20FPH1/index.html"
+  },
+  {
+   "id": "07",
+   "num": 7,
+   "title": "FPH1 FPH2",
+   "dir": "Scene7 - FPH1 FPH2",
+   "href": "Scene7%20-%20FPH1%20FPH2/index.html"
+  },
+  {
+   "id": "08",
+   "num": 8,
+   "title": "FPH3",
+   "dir": "Scene8 - FPH3",
+   "href": "Scene8%20-%20FPH3/index.html"
+  },
+  {
+   "id": "09",
+   "num": 9,
+   "title": "Ngakaroa",
+   "dir": "Scene9 - Ngakaroa",
+   "href": "Scene9%20-%20Ngakaroa/index.html"
+  }
+ ]
+}
